@@ -1,0 +1,41 @@
+.sidebar {
+  background: rgba(180, 246, 183, 0.75); /* Midab cagaar ah oo hufan */
+  backdrop-filter: blur(12px); /* Saamaynta biyaha/muraayadda (Blur) */
+  -webkit-backdrop-filter: blur(12px);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  height: 100vh;
+  padding: 20px 0;
+  color: white;
+}
+
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 15px;
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.9);
+  transition: all 0.3s ease;
+  margin: 5px 10px;
+  border-radius: 8px;
+}
+
+.sidebar__link:hover {
+  background: rgba(255, 255, 255, 0.15); /* Markii la dul istaago */
+  color: #ffffff;
+}
+
+.sidebar__icon {
+  flex-shrink: 0; /* Si uusan icon-ku u yaraan haddii qoraalku dheeraado */
+}
+
+.sidebar__badge {
+  background-color: var(--danger);
+  color: white;
+  font-size: 0.7rem;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 10px;
+  margin-left: auto;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
