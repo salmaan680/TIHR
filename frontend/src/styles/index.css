@@ -1,16 +1,16 @@
 :root {
   color-scheme: light;
   --bg: #ffffff;
-  --bg-soft: #edf1ea;
-  --surface: rgba(255, 255, 255, 0.82);
+  --bg-soft: #f0fdfa;
+  --surface: rgba(255, 255, 255, 0.85);
   --surface-strong: #ffffff;
-  --line: rgba(21, 40, 34, 0.12);
-  --text: #122219;
-  --muted: #5e6a63;
-  --primary: #165b47;
-  --primary-soft: #d9ede6;
-  --secondary: #dd8d36;
-  --secondary-soft: #f9ead8;
+  --line: rgba(13, 148, 136, 0.12);
+  --text: #042f2e;
+  --muted: #4b5563;
+  --primary: #0d9488;
+  --primary-soft: #ccfbf1;
+  --secondary: #0891b2;
+  --secondary-soft: #cffafe;
   --success: #26845d;
   --success-soft: #daf3e7;
   --warning: #c46c1c;
@@ -108,7 +108,7 @@ p {
 .loader-ring {
   width: 56px;
   height: 56px;
-  border: 4px solid rgba(22, 91, 71, 0.16);
+  border: 4px solid rgba(13, 148, 136, 0.16);
   border-top-color: var(--primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -137,9 +137,9 @@ p {
 }
 
 .button.primary {
-  background: linear-gradient(135deg, #165b47, #1f7b60);
+  background: linear-gradient(135deg, #0d9488, #14b8a6);
   color: white;
-  box-shadow: 0 14px 28px rgba(22, 91, 71, 0.22);
+  box-shadow: 0 14px 28px rgba(13, 148, 136, 0.22);
 }
 
 .button.secondary {
@@ -149,7 +149,7 @@ p {
 }
 
 .button.ghost {
-  background: rgba(22, 91, 71, 0.08);
+  background: rgba(13, 148, 136, 0.08);
   color: var(--primary);
 }
 
@@ -191,7 +191,7 @@ p {
   justify-content: center;
   gap: 1rem;
   background:
-    linear-gradient(135deg, rgba(22, 91, 71, 0.94), rgba(15, 55, 44, 0.92)),
+    linear-gradient(135deg, rgba(13, 148, 136, 0.94), rgba(4, 47, 46, 0.92)),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='rgba(255,255,255,0.08)' stroke-width='1'%3E%3Cpath d='M0 40h180M0 90h180M0 140h180'/%3E%3Cpath d='M40 0v180M90 0v180M140 0v180'/%3E%3C/g%3E%3C/svg%3E");
   color: white;
 }
@@ -249,8 +249,8 @@ p {
 .sidebar {
   padding: 1.5rem;
   background:
-    linear-gradient(180deg, rgba(14, 48, 38, 0.98), rgba(21, 66, 54, 0.95)),
-    radial-gradient(circle at top right, rgba(221, 141, 54, 0.22), transparent 20%);
+    linear-gradient(180deg, rgba(4, 47, 46, 0.98), rgba(13, 148, 136, 0.95)),
+    radial-gradient(circle at top right, rgba(8, 145, 178, 0.22), transparent 20%);
   color: white;
   position: sticky;
   top: 0;
@@ -299,7 +299,7 @@ p {
   justify-content: space-between;
   gap: 1rem;
   padding: 1.2rem 2rem;
-  border-bottom: 1px solid rgba(18, 34, 25, 0.06);
+  border-bottom: 1px solid rgba(13, 148, 136, 0.06);
   background: rgba(255, 255, 255, 0.5);
   backdrop-filter: blur(18px);
   position: sticky;
@@ -379,12 +379,12 @@ p {
 }
 
 .stat-card.primary {
-  border-color: rgba(22, 91, 71, 0.16);
+  border-color: rgba(13, 148, 136, 0.16);
   background: linear-gradient(180deg, #ffffff, var(--primary-soft));
 }
 
 .stat-card.secondary {
-  border-color: rgba(221, 141, 54, 0.18);
+  border-color: rgba(8, 145, 178, 0.18);
   background: linear-gradient(180deg, #ffffff, var(--secondary-soft));
 }
 
@@ -443,8 +443,8 @@ p {
 .action-tile {
   padding: 1rem;
   border-radius: 18px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(217, 237, 230, 0.7));
-  border: 1px solid rgba(22, 91, 71, 0.1);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(204, 251, 241, 0.7));
+  border: 1px solid rgba(13, 148, 136, 0.1);
   display: grid;
   gap: 0.35rem;
 }
@@ -463,7 +463,7 @@ p {
   padding: 1rem;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(18, 34, 25, 0.08);
+  border: 1px solid rgba(13, 148, 136, 0.08);
 }
 
 .chart-card h3 {
@@ -482,7 +482,7 @@ p {
   gap: 1rem;
   padding: 0.8rem 0.95rem;
   border-radius: 14px;
-  background: rgba(244, 246, 241, 0.88);
+  background: rgba(240, 253, 250, 0.88);
 }
 
 .notification-list {
@@ -494,15 +494,15 @@ p {
   padding: 1rem 1.1rem;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.74);
-  border: 1px solid rgba(18, 34, 25, 0.08);
+  border: 1px solid rgba(13, 148, 136, 0.08);
   display: flex;
   justify-content: space-between;
   gap: 1rem;
 }
 
 .notification-item.unread {
-  border-color: rgba(22, 91, 71, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(22, 91, 71, 0.08);
+  border-color: rgba(13, 148, 136, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(13, 148, 136, 0.08);
 }
 
 .notification-item__meta {
@@ -545,7 +545,7 @@ p {
 .data-table td {
   text-align: left;
   padding: 1rem;
-  border-bottom: 1px solid rgba(18, 34, 25, 0.07);
+  border-bottom: 1px solid rgba(13, 148, 136, 0.07);
   vertical-align: top;
 }
 
@@ -628,7 +628,7 @@ p {
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(18, 34, 25, 0.35);
+  background: rgba(4, 47, 46, 0.35);
   display: flex;
   justify-content: end;
   z-index: 50;
@@ -639,7 +639,7 @@ p {
   height: 100%;
   padding: 1.5rem;
   background: #ffffff;
-  box-shadow: -24px 0 60px rgba(18, 34, 25, 0.16);
+  box-shadow: -24px 0 60px rgba(4, 47, 46, 0.16);
   overflow-y: auto;
 }
 
@@ -762,3 +762,124 @@ p {
     width: 100%;
   }
 }
+
+/* ─── Section label ──────────────────────────────────────────── */
+.section-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: 0.85rem;
+}
+
+/* ─── Chart mosaic grid ──────────────────────────────────────── */
+.chart-mosaic {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.25rem;
+}
+
+/* ─── Chart widget card ──────────────────────────────────────── */
+.chart-widget {
+  padding: 1.5rem 1.5rem 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(13, 148, 136, 0.08);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.chart-widget:hover {
+  box-shadow: 0 32px 72px rgba(13, 148, 136, 0.13);
+  transform: translateY(-2px);
+}
+
+.chart-widget__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.chart-widget__title {
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  color: var(--text);
+}
+
+.chart-widget__total {
+  font-size: 0.82rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.chart-empty {
+  height: 180px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  opacity: 0.6;
+}
+
+/* ─── Chart tooltip ──────────────────────────────────────────── */
+.chart-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.7rem 1rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(13, 148, 136, 0.14);
+  box-shadow: 0 8px 24px rgba(4, 47, 46, 0.12);
+  font-size: 0.88rem;
+}
+
+.chart-tooltip__label {
+  color: var(--muted);
+  text-transform: capitalize;
+}
+
+.chart-tooltip__value {
+  color: var(--primary);
+  font-size: 1.1rem;
+}
+
+/* ─── Reports page table section ─────────────────────────────── */
+.report-table-section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* ─── Print styles ───────────────────────────────────────────── */
+@media print {
+  .sidebar,
+  .topbar,
+  .button,
+  .page-actions {
+    display: none !important;
+  }
+
+  .dashboard-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-content {
+    padding: 0;
+  }
+
+  .chart-widget {
+    break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #e2e8f0;
+  }
+
+  .chart-mosaic {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+

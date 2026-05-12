@@ -1,7 +1,7 @@
 .sidebar {
-  background: rgba(180, 246, 183, 0.75); /* Midab cagaar ah oo hufan */
-  backdrop-filter: blur(12px); /* Saamaynta biyaha/muraayadda (Blur) */
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(13, 148, 136, 0.85); /* Teal color with transparency */
+  backdrop-filter: blur(16px); /* Glassmorphism effect */
+  -webkit-backdrop-filter: blur(16px);
   border-right: 1px solid rgba(255, 255, 255, 0.1);
   height: 100vh;
   padding: 20px 0;

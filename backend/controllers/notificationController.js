@@ -50,8 +50,18 @@ const markAllNotificationsRead = asyncHandler(async (req, res) => {
   res.json({ message: 'All notifications marked as read' });
 });
 
+const getUnreadCount = asyncHandler(async (req, res) => {
+  const count = await Notification.countDocuments({
+    user: req.user._id,
+    status: 'unread',
+  });
+
+  res.json({ count });
+});
+
 module.exports = {
   getNotifications,
+  getUnreadCount,
   markNotificationRead,
   markAllNotificationsRead,
 };
