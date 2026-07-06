@@ -1,19 +1,92 @@
 const asyncHandler = require('../utils/asyncHandler');
+const PgUser = require('../models/PgUser');
+const User = require('../models/User');
+
+const pgUserFields = ['user', 'hotelOwner', 'inspector', 'uploadedBy', 'issuedBy', 'createdBy'];
 
 const applyPopulate = (query, populate) => {
   if (!populate) {
     return query;
   }
 
-  if (Array.isArray(populate)) {
-    populate.forEach((item) => {
-      query.populate(item);
-    });
-    return query;
-  }
+  let populateArray = Array.isArray(populate) ? populate : [populate];
+  
+  // Filter out fields that belong to PostgreSQL
+  populateArray = populateArray.filter(item => {
+    const path = typeof item === 'string' ? item : item.path;
+    return !pgUserFields.includes(path);
+  });
 
-  query.populate(populate);
+  populateArray.forEach((item) => {
+    query.populate(item);
+  });
+
   return query;
+};
+
+const attachPgUsers = async (items) => {
+  if (!items) return items;
+  
+  const isArray = Array.isArray(items);
+  const data = isArray ? items : [items];
+  
+  for (let i = 0; i < data.length; i++) {
+    if (!data[i]) continue;
+    
+    // We need a plain object to attach new properties without Mongoose complaining
+    // If it's a mongoose document, toObject() it.
+    let plainItem = data[i].toObject ? data[i].toObject() : data[i];
+    
+    for (const field of pgUserFields) {
+      if (plainItem[field] && typeof plainItem[field] === 'string') {
+        let resolvedUser = null;
+        
+        // 1. Try PostgreSQL lookup
+        try {
+          const user = await PgUser.findByPk(plainItem[field], {
+            attributes: ['id', 'name', 'email', 'role', 'phone']
+          });
+          if (user) {
+            resolvedUser = {
+              _id: user.id, // map to _id for frontend
+              name: user.name,
+              email: user.email,
+              role: user.role,
+              phone: user.phone
+            };
+          }
+        } catch (error) {
+          console.warn(`PostgreSQL lookup failed for field ${field}:`, error.message);
+        }
+        
+        // 2. Fallback to MongoDB User model lookup
+        if (!resolvedUser) {
+          try {
+            const user = await User.findById(plainItem[field]).select('name email role phone');
+            if (user) {
+              resolvedUser = {
+                _id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                phone: user.phone
+              };
+            }
+          } catch (error) {
+            console.error(`MongoDB lookup failed for field ${field}:`, error.message);
+          }
+        }
+        
+        if (resolvedUser) {
+          plainItem[field] = resolvedUser;
+        }
+      }
+    }
+    
+    data[i] = plainItem;
+  }
+  
+  return isArray ? data : data[0];
 };
 
 const createCrudController = ({
@@ -62,9 +135,11 @@ const createCrudController = ({
     query = applyPopulate(query, populate);
 
     const [items, total] = await Promise.all([query, model.countDocuments(filter)]);
+    
+    const itemsWithUsers = await attachPgUsers(items);
 
     res.json({
-      items,
+      items: itemsWithUsers,
       pagination: {
         page,
         limit,
@@ -88,13 +163,15 @@ const createCrudController = ({
 
     query = applyPopulate(query, populate);
 
-    const item = await query;
+    let item = await query;
 
     if (!item) {
       const error = new Error('Resource not found');
       error.statusCode = 404;
       throw error;
     }
+
+    item = await attachPgUsers(item);
 
     res.json(item);
   });
@@ -116,11 +193,13 @@ const createCrudController = ({
 
     query = applyPopulate(query, populate);
 
-    const item = await query;
+    let item = await query;
 
     if (afterCreate) {
       await afterCreate(req, item);
     }
+
+    item = await attachPgUsers(item);
 
     res.status(201).json(item);
   });
@@ -156,11 +235,13 @@ const createCrudController = ({
 
     query = applyPopulate(query, populate);
 
-    const item = await query;
+    let item = await query;
 
     if (afterUpdate) {
       await afterUpdate(req, item, currentItem);
     }
+
+    item = await attachPgUsers(item);
 
     res.json(item);
   });

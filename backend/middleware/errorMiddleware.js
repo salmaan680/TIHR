@@ -5,7 +5,10 @@ const notFound = (req, _res, next) => {
 };
 
 const errorHandler = (error, _req, res, _next) => {
-  let statusCode = error.statusCode || res.statusCode || 500;
+  let statusCode = error.statusCode;
+  if (!statusCode) {
+    statusCode = res.statusCode && res.statusCode !== 200 ? res.statusCode : 500;
+  }
   let message = error.message || 'Server error';
 
   if (error.name === 'CastError') {

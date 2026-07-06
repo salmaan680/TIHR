@@ -47,8 +47,7 @@ const investmentApplicationSchema = new mongoose.Schema(
       default: Date.now,
     },
     reviewedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      type: String,
     },
     reviewNotes: {
       type: String,

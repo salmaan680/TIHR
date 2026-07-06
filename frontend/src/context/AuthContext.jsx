@@ -5,18 +5,29 @@ import { authService } from '../services/authService';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [token, setToken] = useState(localStorage.getItem('token'));
+  const [token, setToken] = useState(() => localStorage.getItem('token') || sessionStorage.getItem('token'));
   const [user, setUser] = useState(() => {
-    const storedUser = localStorage.getItem('user');
+    const storedUser = localStorage.getItem('user') || sessionStorage.getItem('user');
     return storedUser ? JSON.parse(storedUser) : null;
   });
   const [loading, setLoading] = useState(true);
 
-  const persistSession = (nextToken, nextUser) => {
+  const persistSession = (nextToken, nextUser, rememberMe = true) => {
     setToken(nextToken);
     setUser(nextUser);
-    localStorage.setItem('token', nextToken);
-    localStorage.setItem('user', JSON.stringify(nextUser));
+    const storage = rememberMe ? localStorage : sessionStorage;
+    
+    // Clear the other storage to prevent conflicts
+    if (rememberMe) {
+      sessionStorage.removeItem('token');
+      sessionStorage.removeItem('user');
+    } else {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+    }
+    
+    storage.setItem('token', nextToken);
+    storage.setItem('user', JSON.stringify(nextUser));
   };
 
   const clearSession = () => {
@@ -24,10 +35,13 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
   };
 
   const hydrateUser = async () => {
-    if (!localStorage.getItem('token')) {
+    const storedToken = localStorage.getItem('token') || sessionStorage.getItem('token');
+    if (!storedToken) {
       setLoading(false);
       return;
     }
@@ -35,7 +49,8 @@ export const AuthProvider = ({ children }) => {
     try {
       const currentUser = await authService.getMe();
       setUser(currentUser);
-      localStorage.setItem('user', JSON.stringify(currentUser));
+      const storage = localStorage.getItem('token') ? localStorage : sessionStorage;
+      storage.setItem('user', JSON.stringify(currentUser));
     } catch (error) {
       clearSession();
     } finally {
@@ -47,19 +62,20 @@ export const AuthProvider = ({ children }) => {
     hydrateUser();
   }, []);
 
-  const login = async (payload) => {
+  const login = async (payload, rememberMe = true) => {
     const data = await authService.login(payload);
-    persistSession(data.token, data.user);
+    persistSession(data.token, data.user, rememberMe);
 
     const currentUser = await authService.getMe();
     setUser(currentUser);
-    localStorage.setItem('user', JSON.stringify(currentUser));
+    const storage = rememberMe ? localStorage : sessionStorage;
+    storage.setItem('user', JSON.stringify(currentUser));
     return currentUser;
   };
 
   const register = async (payload) => {
     const data = await authService.register(payload);
-    persistSession(data.token, data.user);
+    persistSession(data.token, data.user, true);
 
     const currentUser = await authService.getMe();
     setUser(currentUser);

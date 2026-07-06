@@ -20,14 +20,14 @@ module.exports = createCrudController({
   searchFields: ['name', 'registrationNumber', 'location', 'contactEmail', 'contactPhone'],
   buildFilter: async (req) => {
     if (req.user.role === ROLES.HOTEL_OWNER) {
-      return { hotelOwner: req.user._id };
+      return { hotelOwner: req.user.id };
     }
 
     return {};
   },
   preCreate: async (req, payload) => {
     if (req.user.role === ROLES.HOTEL_OWNER || !payload.hotelOwner) {
-      payload.hotelOwner = req.user._id;
+      payload.hotelOwner = req.user.id;
     }
 
     return payload;

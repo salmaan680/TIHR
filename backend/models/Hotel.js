@@ -3,8 +3,7 @@ const mongoose = require('mongoose');
 const hotelSchema = new mongoose.Schema(
   {
     hotelOwner: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      type: String,
       required: [true, 'Hotel owner is required'],
     },
     name: {

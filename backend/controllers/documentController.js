@@ -20,7 +20,7 @@ const baseController = createCrudController({
     }
 
     return {
-      uploadedBy: req.user._id,
+      uploadedBy: req.user.id,
     };
   },
 });
@@ -42,7 +42,7 @@ const uploadDocument = asyncHandler(async (req, res) => {
     path: `/uploads/${req.file.filename}`,
     mimeType: req.file.mimetype,
     size: req.file.size,
-    uploadedBy: req.user._id,
+    uploadedBy: req.user.id,
   });
 
   await notifyRoles({

@@ -37,9 +37,10 @@ const userSchema = new mongoose.Schema(
       default: true,
     },
     lastLogin: Date,
+    resetPasswordToken: String,
+    resetPasswordExpire: Date,
     createdBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      type: String, // stores UUID or ObjectId as string for cross-DB compat
     },
   },
   {

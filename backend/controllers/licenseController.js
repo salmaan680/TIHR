@@ -33,14 +33,14 @@ module.exports = createCrudController({
   searchFields: ['licenseNumber', 'licenseType', 'remarks'],
   buildFilter: async (req) => {
     if (req.user.role === ROLES.HOTEL_OWNER) {
-      const hotelIds = await getOwnedHotelIds(req.user._id);
+      const hotelIds = await getOwnedHotelIds(req.user.id);
       return { hotel: { $in: hotelIds } };
     }
 
     return {};
   },
   preCreate: async (req, payload) => {
-    payload.issuedBy = req.user._id;
+    payload.issuedBy = req.user.id;
     payload.licenseNumber =
       payload.licenseNumber || `LIC-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`;
     payload.status = payload.status || 'issued';

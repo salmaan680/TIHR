@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 
 const User = require('../models/User');
 const Investor = require('../models/Investor');
@@ -20,6 +21,8 @@ const sanitizeUser = (user) => ({
   createdAt: user.createdAt,
 });
 
+// @desc  Register a new user
+// @route POST /api/auth/register
 const register = asyncHandler(async (req, res) => {
   const {
     name,
@@ -56,7 +59,7 @@ const register = asyncHandler(async (req, res) => {
 
   const user = await User.create({
     name,
-    email,
+    email: email.toLowerCase(),
     password,
     phone,
     role,
@@ -67,7 +70,7 @@ const register = asyncHandler(async (req, res) => {
       user: user._id,
       organizationName: organizationName || `${name} Holdings`,
       contactPerson: name,
-      email,
+      email: email.toLowerCase(),
       phone: phone || '',
       nationality: nationality || 'Kenyan',
       address: address || '',
@@ -83,6 +86,8 @@ const register = asyncHandler(async (req, res) => {
   });
 });
 
+// @desc  Authenticate user & get token
+// @route POST /api/auth/login
 const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
@@ -100,8 +105,14 @@ const login = asyncHandler(async (req, res) => {
     throw error;
   }
 
+  if (!user.isActive) {
+    const error = new Error('Your account has been deactivated. Please contact support.');
+    error.statusCode = 403;
+    throw error;
+  }
+
   user.lastLogin = new Date();
-  await user.save();
+  await user.save({ validateBeforeSave: false });
 
   res.json({
     token: generateToken(user._id),
@@ -109,6 +120,8 @@ const login = asyncHandler(async (req, res) => {
   });
 });
 
+// @desc  Get current logged-in user
+// @route GET /api/auth/me
 const getMe = asyncHandler(async (req, res) => {
   const investorProfile =
     req.user.role === ROLES.INVESTOR
@@ -121,8 +134,74 @@ const getMe = asyncHandler(async (req, res) => {
   });
 });
 
+// @desc  Forgot password — generate reset token
+// @route POST /api/auth/forgotpassword
+const forgotPassword = asyncHandler(async (req, res) => {
+  const { email } = req.body;
+
+  if (!email) {
+    const error = new Error('Please provide an email');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const user = await User.findOne({ email: email.toLowerCase() });
+
+  if (!user) {
+    const error = new Error('There is no user with that email');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const resetToken = crypto.randomBytes(20).toString('hex');
+
+  user.resetPasswordToken = crypto.createHash('sha256').update(resetToken).digest('hex');
+  user.resetPasswordExpire = Date.now() + 10 * 60 * 1000; // 10 minutes
+
+  await user.save({ validateBeforeSave: false });
+
+  // In production, send token via email. Returning for dev purposes.
+  res.status(200).json({
+    success: true,
+    data: 'Email sent',
+    resetToken, // Remove in production!
+  });
+});
+
+// @desc  Reset password using token
+// @route PUT /api/auth/resetpassword/:resettoken
+const resetPassword = asyncHandler(async (req, res) => {
+  const resetPasswordToken = crypto
+    .createHash('sha256')
+    .update(req.params.resettoken)
+    .digest('hex');
+
+  const user = await User.findOne({
+    resetPasswordToken,
+    resetPasswordExpire: { $gt: Date.now() },
+  }).select('+password');
+
+  if (!user) {
+    const error = new Error('Invalid or expired reset token');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  user.password = req.body.password;
+  user.resetPasswordToken = undefined;
+  user.resetPasswordExpire = undefined;
+  await user.save();
+
+  res.status(200).json({
+    success: true,
+    token: generateToken(user._id),
+  });
+});
+
 module.exports = {
   register,
   login,
   getMe,
+  forgotPassword,
+  resetPassword,
 };

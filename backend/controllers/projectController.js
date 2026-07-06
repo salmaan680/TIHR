@@ -28,7 +28,7 @@ module.exports = createCrudController({
   allowedFilters: ['category'],
   buildFilter: async (req) => {
     if (req.user.role === ROLES.INVESTOR) {
-      const investor = await getInvestorProfile(req.user._id);
+      const investor = await getInvestorProfile(req.user.id);
       return { investor: investor?._id || null };
     }
 
@@ -36,7 +36,7 @@ module.exports = createCrudController({
   },
   preCreate: async (req, payload) => {
     if (req.user.role === ROLES.INVESTOR || !payload.investor) {
-      const investor = await requireInvestorProfile(req.user._id);
+      const investor = await requireInvestorProfile(req.user.id);
       payload.investor = investor._id;
     }
 

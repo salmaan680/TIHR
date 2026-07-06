@@ -38,7 +38,7 @@ const baseController = createCrudController({
   allowedFilters: ['investmentType'],
   buildFilter: async (req) => {
     if (req.user.role === ROLES.INVESTOR) {
-      const investor = await getInvestorProfile(req.user._id);
+      const investor = await getInvestorProfile(req.user.id);
       return { investor: investor?._id || null };
     }
 
@@ -46,7 +46,7 @@ const baseController = createCrudController({
   },
   preCreate: async (req, payload) => {
     if (req.user.role === ROLES.INVESTOR || !payload.investor) {
-      const investor = await requireInvestorProfile(req.user._id);
+      const investor = await requireInvestorProfile(req.user.id);
       payload.investor = investor._id;
     }
 
@@ -100,7 +100,7 @@ const updateApplicationStatus = asyncHandler(async (req, res) => {
 
   application.status = status;
   application.reviewNotes = reviewNotes;
-  application.reviewedBy = req.user._id;
+  application.reviewedBy = req.user.id;
   await application.save();
 
   if (application.investor?.user?._id) {

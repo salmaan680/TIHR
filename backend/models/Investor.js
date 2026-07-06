@@ -3,8 +3,7 @@ const mongoose = require('mongoose');
 const investorSchema = new mongoose.Schema(
   {
     user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      type: String,
       unique: true,
       sparse: true,
     },

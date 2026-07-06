@@ -39,7 +39,7 @@ module.exports = createCrudController({
   searchFields: ['remarks'],
   buildFilter: async (req) => {
     if (req.user.role === ROLES.HOTEL_OWNER) {
-      const hotelIds = await getOwnedHotelIds(req.user._id);
+      const hotelIds = await getOwnedHotelIds(req.user.id);
       return { hotel: { $in: hotelIds } };
     }
 

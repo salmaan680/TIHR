@@ -8,8 +8,7 @@ const inspectionSchema = new mongoose.Schema(
       required: [true, 'Hotel is required'],
     },
     inspector: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      type: String,
       required: [true, 'Inspector is required'],
     },
     scheduledDate: {

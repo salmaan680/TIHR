@@ -5,7 +5,7 @@ import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { navigationItems, roleLabels } from '../services/moduleConfig';
 import './Sidebar.css';
 
-const Sidebar = ({ user, open, onClose }) => {
+const Sidebar = ({ user, open, collapsed, onClose }) => {
   const [unreadCount, setUnreadCount] = useState(0);
   const items = navigationItems.filter((item) => item.roles.includes(user.role));
 
@@ -34,11 +34,15 @@ const Sidebar = ({ user, open, onClose }) => {
   }, []);
 
   return (
-    <aside className={`sidebar ${open ? 'open' : ''}`}>
+    <aside className={`sidebar ${open ? 'open' : ''} ${collapsed ? 'collapsed' : ''}`}>
       <div className="sidebar__brand">
-        <span className="eyebrow">Tourism Investment</span>
-        <h2>Regulation Hub</h2>
-        <p>{roleLabels[user.role]}</p>
+        <div className="brand-logo">
+          <Icons.Palmtree className="brand-icon" size={24} />
+        </div>
+        <div className="brand-text">
+          <span className="brand-title">Tourism Investment</span>
+          <span className="brand-subtitle">Regulation Hub</span>
+        </div>
       </div>
 
       <nav className="sidebar__nav">
@@ -50,9 +54,10 @@ const Sidebar = ({ user, open, onClose }) => {
               to={item.path}
               className={({ isActive }) => `sidebar__link ${isActive ? 'active' : ''}`}
               onClick={onClose}
+              title={collapsed ? item.label : undefined}
             >
-              <Icon size={20} className="sidebar__icon" />
-              <span>{item.label}</span>
+              <Icon size={18} className="sidebar__icon" />
+              <span className="link-text">{item.label}</span>
               {item.label === 'Notifications' && unreadCount > 0 && (
                 <span className="sidebar__badge">{unreadCount}</span>
               )}
@@ -60,6 +65,17 @@ const Sidebar = ({ user, open, onClose }) => {
           );
         })}
       </nav>
+      
+      <div className="sidebar__footer">
+        <div className="user-profile" title={collapsed ? user?.name : undefined}>
+          <div className="user-avatar">{user?.name?.substring(0, 2).toUpperCase() || 'SA'}</div>
+          <div className="user-details">
+            <span className="user-name">{user?.name || 'Super Admin'}</span>
+            <span className="user-role">{roleLabels[user?.role] || 'Administrator'}</span>
+          </div>
+          <Icons.ChevronRight size={16} className="user-chevron" />
+        </div>
+      </div>
     </aside>
   );
 };

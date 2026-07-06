@@ -7,8 +7,11 @@ const api = axios.create({
   baseURL,
 });
 
+// Token can be in localStorage (remember me) or sessionStorage (session only)
+const getToken = () => localStorage.getItem('token') || sessionStorage.getItem('token');
+
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = getToken();
 
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

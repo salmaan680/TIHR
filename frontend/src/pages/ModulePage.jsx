@@ -1,4 +1,5 @@
 import { startTransition, useDeferredValue, useEffect, useState } from 'react';
+import { Download, Printer, Search } from 'lucide-react';
 
 import DataTable from '../components/DataTable';
 import FormDrawer from '../components/FormDrawer';
@@ -139,16 +140,19 @@ const ModulePage = ({ moduleKey }) => {
     setError('');
 
     try {
+      console.log(`[ModulePage] Fetching items for resource: "${module.resource}"...`);
       const data = await resourceService.list(module.resource, {
         search: deferredSearch || undefined,
         status: status === 'all' ? undefined : status,
         limit: 100,
       });
 
+      console.log(`[ModulePage] Successfully loaded ${data.items?.length || 0} items for resource: "${module.resource}"`);
       startTransition(() => {
         setItems(data.items || []);
       });
     } catch (requestError) {
+      console.error(`[ModulePage] Failed to load items for resource: "${module.resource}":`, requestError);
       setError(requestError.response?.data?.message || `Failed to load ${module.title.toLowerCase()}.`);
     } finally {
       setLoading(false);
@@ -164,6 +168,7 @@ const ModulePage = ({ moduleKey }) => {
     }
 
     try {
+      console.log(`[ModulePage] Fetching remote options for fields:`, remoteFields.map(f => f.name));
       const optionEntries = await Promise.all(
         remoteFields.map(async (field) => {
           const response = await resourceService.list(field.resource, {
@@ -182,6 +187,7 @@ const ModulePage = ({ moduleKey }) => {
 
       setOptionsMap(Object.fromEntries(optionEntries));
     } catch (requestError) {
+      console.error(`[ModulePage] Failed to load remote options:`, requestError);
       setError(requestError.response?.data?.message || 'Failed to load related options.');
     }
   };
@@ -225,20 +231,25 @@ const ModulePage = ({ moduleKey }) => {
 
     try {
       const payload = buildPayload(visibleFields, formValues, Boolean(editingItem));
+      console.log(`[ModulePage] Submitting payload for resource "${module.resource}" (editing: ${Boolean(editingItem)}):`, payload);
 
       if (editingItem) {
-        await resourceService.update(module.resource, editingItem._id, payload);
+        const response = await resourceService.update(module.resource, editingItem._id, payload);
+        console.log(`[ModulePage] Update response:`, response);
         setMessage('Record updated successfully.');
       } else {
-        await resourceService.create(module.resource, payload);
+        const response = await resourceService.create(module.resource, payload);
+        console.log(`[ModulePage] Create response:`, response);
         setMessage('Record created successfully.');
       }
 
       setDrawerOpen(false);
       setEditingItem(null);
       setFormValues(buildFormValues(visibleFields));
+      console.log(`[ModulePage] Reloading items after save...`);
       await loadItems();
     } catch (requestError) {
+      console.error(`[ModulePage] Submit failed:`, requestError);
       setError(requestError.response?.data?.message || 'Unable to save this record.');
     } finally {
       setSubmitting(false);
@@ -251,10 +262,13 @@ const ModulePage = ({ moduleKey }) => {
     }
 
     try {
+      console.log(`[ModulePage] Deleting item with ID: "${item._id}" from resource: "${module.resource}"...`);
       await resourceService.remove(module.resource, item._id);
       setMessage('Record deleted successfully.');
+      console.log(`[ModulePage] Reloading items after delete...`);
       await loadItems();
     } catch (requestError) {
+      console.error(`[ModulePage] Delete failed:`, requestError);
       setError(requestError.response?.data?.message || 'Delete action failed.');
     }
   };
@@ -270,6 +284,33 @@ const ModulePage = ({ moduleKey }) => {
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'Status update failed.');
     }
+  };
+
+  const exportToCSV = () => {
+    if (!items.length) return;
+    const headers = module.columns.map((col) => col.label).join(',');
+    const rows = items.map((row) => {
+      return module.columns
+        .map((col) => {
+          let val = col.key ? row[col.key] : '';
+          if (val === null || val === undefined) val = '';
+          if (typeof val === 'string') val = val.replace(/"/g, '""');
+          return `"${val}"`;
+        })
+        .join(',');
+    });
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers, ...rows].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `${module.title.toLowerCase()}_export.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const exportToPDF = () => {
+    window.print();
   };
 
   const extraActions =
@@ -313,17 +354,23 @@ const ModulePage = ({ moduleKey }) => {
       />
 
       <div className="toolbar">
-        <label className="toolbar__field">
+        <div className="toolbar__field">
           <span>Search</span>
-          <input
-            type="search"
-            value={search}
-            placeholder={`Search ${module.title.toLowerCase()}...`}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </label>
+          <div className="toolbar__search-wrapper">
+            <span className="toolbar__search-icon-container">
+              <Search size={16} />
+            </span>
+            <input
+              type="search"
+              className="toolbar__search-input"
+              value={search}
+              placeholder={`Search ${module.title.toLowerCase()}...`}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+        </div>
 
-        <label className="toolbar__field">
+        <div className="toolbar__field">
           <span>Status</span>
           <select value={status} onChange={(event) => setStatus(event.target.value)}>
             <option value="all">All statuses</option>
@@ -333,7 +380,16 @@ const ModulePage = ({ moduleKey }) => {
               </option>
             ))}
           </select>
-        </label>
+        </div>
+
+        <div className="toolbar__actions" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginLeft: 'auto' }}>
+          <button type="button" className="button secondary" onClick={exportToCSV} title="Export CSV" style={{ padding: '0.8rem' }}>
+            <Download size={18} />
+          </button>
+          <button type="button" className="button secondary" onClick={exportToPDF} title="Print / PDF" style={{ padding: '0.8rem' }}>
+            <Printer size={18} />
+          </button>
+        </div>
       </div>
 
       {message ? <div className="feedback-banner success">{message}</div> : null}
@@ -346,6 +402,7 @@ const ModulePage = ({ moduleKey }) => {
         onDelete={canDelete ? handleDelete : undefined}
         extraActions={extraActions}
         emptyMessage={`No ${module.title.toLowerCase()} records match your current filters.`}
+        showAvatar={moduleKey === 'users'}
       />
 
       <FormDrawer

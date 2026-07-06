@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 
 import Sidebar from '../components/Sidebar';
@@ -8,21 +8,30 @@ import { useAuth } from '../context/AuthContext';
 const DashboardLayout = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
+  const handleMenuToggle = () => {
+    if (window.innerWidth <= 1024) {
+      setMobileOpen(!mobileOpen);
+    } else {
+      setSidebarCollapsed(!sidebarCollapsed);
+    }
+  };
+
   return (
-    <div className="dashboard-shell">
-      <Sidebar user={user} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+    <div className={`dashboard-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+      <Sidebar user={user} open={mobileOpen} collapsed={sidebarCollapsed} onClose={() => setMobileOpen(false)} />
 
       <div className="dashboard-main">
         <Topbar
           user={user}
-          onMenuToggle={() => setSidebarOpen((current) => !current)}
+          onMenuToggle={handleMenuToggle}
           onLogout={handleLogout}
         />
         <main className="dashboard-content">

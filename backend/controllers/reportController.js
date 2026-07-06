@@ -33,10 +33,10 @@ const aggregateStatus = async (Model, match = {}) => {
 const getSummary = asyncHandler(async (req, res) => {
   const role = req.user.role;
   const unreadNotifications = await Notification.countDocuments({
-    user: req.user._id,
+    user: req.user.id,
     status: 'unread',
   });
-  const recentNotifications = await Notification.find({ user: req.user._id })
+  const recentNotifications = await Notification.find({ user: req.user.id })
     .sort({ createdAt: -1 })
     .limit(5);
 
@@ -101,7 +101,7 @@ const getSummary = asyncHandler(async (req, res) => {
   }
 
   if (role === ROLES.INVESTOR) {
-    const investor = await getInvestorProfile(req.user._id);
+    const investor = await getInvestorProfile(req.user.id);
     const investorId = investor?._id;
     const [
       totalApplications,
@@ -112,7 +112,7 @@ const getSummary = asyncHandler(async (req, res) => {
     ] = await Promise.all([
       InvestmentApplication.countDocuments({ investor: investorId }),
       TourismProject.countDocuments({ investor: investorId }),
-      Document.countDocuments({ uploadedBy: req.user._id }),
+      Document.countDocuments({ uploadedBy: req.user.id }),
       aggregateStatus(InvestmentApplication, { investor: investorId }),
       aggregateStatus(TourismProject, { investor: investorId }),
     ]);
@@ -132,7 +132,7 @@ const getSummary = asyncHandler(async (req, res) => {
   }
 
   if (role === ROLES.HOTEL_OWNER) {
-    const hotelIds = await getOwnedHotelIds(req.user._id);
+    const hotelIds = await getOwnedHotelIds(req.user.id);
     const [
       totalHotels,
       totalLicenses,
@@ -143,12 +143,12 @@ const getSummary = asyncHandler(async (req, res) => {
       licenseStatus,
       complianceStatus,
     ] = await Promise.all([
-      Hotel.countDocuments({ hotelOwner: req.user._id }),
+      Hotel.countDocuments({ hotelOwner: req.user.id }),
       License.countDocuments({ hotel: { $in: hotelIds } }),
       Inspection.countDocuments({ hotel: { $in: hotelIds } }),
       Compliance.countDocuments({ hotel: { $in: hotelIds } }),
-      Document.countDocuments({ uploadedBy: req.user._id }),
-      aggregateStatus(Hotel, { hotelOwner: req.user._id }),
+      Document.countDocuments({ uploadedBy: req.user.id }),
+      aggregateStatus(Hotel, { hotelOwner: req.user.id }),
       aggregateStatus(License, { hotel: { $in: hotelIds } }),
       aggregateStatus(Compliance, { hotel: { $in: hotelIds } }),
     ]);
@@ -171,9 +171,9 @@ const getSummary = asyncHandler(async (req, res) => {
 
   if (role === ROLES.INSPECTOR) {
     const [assignedInspections, completedInspections, inspectionStatus] = await Promise.all([
-      Inspection.countDocuments({ inspector: req.user._id }),
-      Inspection.countDocuments({ inspector: req.user._id, status: 'completed' }),
-      aggregateStatus(Inspection, { inspector: req.user._id }),
+      Inspection.countDocuments({ inspector: req.user.id }),
+      Inspection.countDocuments({ inspector: req.user.id, status: 'completed' }),
+      aggregateStatus(Inspection, { inspector: req.user.id }),
     ]);
 
     cards = [

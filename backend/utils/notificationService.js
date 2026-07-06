@@ -1,4 +1,5 @@
 const Notification = require('../models/Notification');
+const PgUser = require('../models/PgUser');
 const User = require('../models/User');
 
 const createNotification = async ({
@@ -57,17 +58,50 @@ const notifyRoles = async ({
   link = '',
   meta = {},
 }) => {
-  const users = await User.find({
-    role: { $in: roles },
-    isActive: true,
-  }).select('_id');
+  const userIds = [];
 
-  if (!users.length) {
+  // 1. Try PostgreSQL lookup
+  try {
+    const { Op } = require('sequelize');
+    const pgUsers = await PgUser.findAll({
+      where: {
+        role: { [Op.in]: roles },
+        isActive: true,
+      },
+      attributes: ['id'],
+    });
+    if (pgUsers && pgUsers.length) {
+      pgUsers.forEach((u) => {
+        if (u.id) userIds.push(String(u.id));
+      });
+    }
+  } catch (error) {
+    console.warn('PostgreSQL notifyRoles lookup failed:', error.message);
+  }
+
+  // 2. Fallback/Query MongoDB User model lookup
+  try {
+    const mongoUsers = await User.find({
+      role: { $in: roles },
+      isActive: true,
+    }).select('_id');
+    if (mongoUsers && mongoUsers.length) {
+      mongoUsers.forEach((u) => {
+        if (u._id) userIds.push(String(u._id));
+      });
+    }
+  } catch (error) {
+    console.error('MongoDB notifyRoles lookup failed:', error.message);
+  }
+
+  const uniqueUserIds = [...new Set(userIds)];
+
+  if (!uniqueUserIds.length) {
     return [];
   }
 
   return notifyUsers({
-    userIds: users.map((user) => user._id),
+    userIds: uniqueUserIds,
     title,
     message,
     type,

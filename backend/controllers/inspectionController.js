@@ -31,11 +31,11 @@ module.exports = createCrudController({
   searchFields: ['findings', 'recommendations'],
   buildFilter: async (req) => {
     if (req.user.role === ROLES.INSPECTOR) {
-      return { inspector: req.user._id };
+      return { inspector: req.user.id };
     }
 
     if (req.user.role === ROLES.HOTEL_OWNER) {
-      const hotelIds = await getOwnedHotelIds(req.user._id);
+      const hotelIds = await getOwnedHotelIds(req.user.id);
       return { hotel: { $in: hotelIds } };
     }
 
@@ -43,7 +43,7 @@ module.exports = createCrudController({
   },
   preCreate: async (req, payload) => {
     if (req.user.role === ROLES.INSPECTOR || !payload.inspector) {
-      payload.inspector = req.user._id;
+      payload.inspector = req.user.id;
     }
 
     return payload;

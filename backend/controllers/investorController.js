@@ -15,14 +15,14 @@ module.exports = createCrudController({
   allowedFilters: ['investorType'],
   buildFilter: async (req) => {
     if (req.user.role === ROLES.INVESTOR) {
-      return { user: req.user._id };
+      return { user: req.user.id };
     }
 
     return {};
   },
   preCreate: async (req, payload) => {
     if (req.user.role === ROLES.INVESTOR) {
-      payload.user = req.user._id;
+      payload.user = req.user.id;
       payload.contactPerson = payload.contactPerson || req.user.name;
       payload.email = payload.email || req.user.email;
       payload.phone = payload.phone || req.user.phone || '';

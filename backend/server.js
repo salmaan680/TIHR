@@ -5,6 +5,7 @@ const morgan = require('morgan');
 const dotenv = require('dotenv');
 
 const connectDB = require('./config/db');
+const { connectPgDB } = require('./config/pgdb');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 const authRoutes = require('./routes/authRoutes');
@@ -30,6 +31,7 @@ if (!process.env.MONGO_URI) {
 }
 
 connectDB();
+connectPgDB();
 
 const app = express();
 

@@ -2,7 +2,7 @@ const Notification = require('../models/Notification');
 const asyncHandler = require('../utils/asyncHandler');
 
 const getNotifications = asyncHandler(async (req, res) => {
-  const filter = { user: req.user._id };
+  const filter = { user: req.user.id };
 
   if (req.query.status && req.query.status !== 'all') {
     filter.status = req.query.status;
@@ -19,7 +19,7 @@ const getNotifications = asyncHandler(async (req, res) => {
 const markNotificationRead = asyncHandler(async (req, res) => {
   const notification = await Notification.findOne({
     _id: req.params.id,
-    user: req.user._id,
+    user: req.user.id,
   });
 
   if (!notification) {
@@ -38,7 +38,7 @@ const markNotificationRead = asyncHandler(async (req, res) => {
 const markAllNotificationsRead = asyncHandler(async (req, res) => {
   await Notification.updateMany(
     {
-      user: req.user._id,
+      user: req.user.id,
       status: 'unread',
     },
     {
@@ -52,7 +52,7 @@ const markAllNotificationsRead = asyncHandler(async (req, res) => {
 
 const getUnreadCount = asyncHandler(async (req, res) => {
   const count = await Notification.countDocuments({
-    user: req.user._id,
+    user: req.user.id,
     status: 'unread',
   });
 

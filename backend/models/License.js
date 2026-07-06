@@ -36,8 +36,7 @@ const licenseSchema = new mongoose.Schema(
       ref: 'Compliance',
     },
     issuedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      type: String,
     },
     fee: {
       type: Number,
